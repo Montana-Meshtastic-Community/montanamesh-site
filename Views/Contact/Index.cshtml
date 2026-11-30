@@ -39,6 +39,7 @@
                     <textarea asp-for="Message" rows="7" minlength="10" maxlength="5000" required aria-describedby="message-help"></textarea>
                     <small id="message-help">10–5,000 characters. Please leave out passwords and private site access details.</small>
                 </div>
+                <input type="hidden" name="FormIssued" value="@ViewData["FormIssued"]" />
                 <div class="contact-trap" aria-hidden="true">
                     <label asp-for="Website">Leave this field empty</label>
                     <input asp-for="Website" tabindex="-1" autocomplete="off" />

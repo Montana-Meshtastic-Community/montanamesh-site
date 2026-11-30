@@ -12,6 +12,7 @@ public class ContactController(
     IConfiguration configuration,
     IAntiforgery antiforgery,
     ContactSubmissionLimiter limiter,
+    ContactFormClock formClock,
     ILogger<ContactController> logger) : Controller
 {
     // 5,000 multi-byte characters URL-encode to roughly 60 KB, plus name, email, and token.
@@ -47,6 +48,12 @@ public class ContactController(
         if (!string.IsNullOrEmpty(model.Website))
         {
             ModelState.AddModelError("", "Your message could not be sent. Please try again.");
+            return ContactView(model);
+        }
+        if (formClock.IsTooFast(model.FormIssued))
+        {
+            // Bots post within a second of loading the form; a person just waits and resends.
+            ModelState.AddModelError("", "That was quick! Your text is still below; please wait a few seconds and press Send again.");
             return ContactView(model);
         }
         if (!ModelState.IsValid) return ContactView(model);
@@ -114,6 +121,7 @@ public class ContactController(
         ViewData["Title"] = "Contact";
         ViewData["MetaDescription"] = "Get in touch with Montana Mesh about joining the mesh, hosting a node, or a question about the community.";
         Response.Headers.CacheControl = "no-store";
+        ViewData["FormIssued"] = formClock.Issue();
         Response.StatusCode = statusCode;
         return View("Index", model);
     }

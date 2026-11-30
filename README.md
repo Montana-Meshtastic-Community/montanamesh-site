@@ -148,7 +148,11 @@ git@github.com:Montana-Meshtastic-Community/montanamesh-site.git
 
 `GET /contact` shows a name, reply email, and message form. `POST /contact`
 validates the input and antiforgery token, checks a honeypot, and rejects reply
-addresses MimeKit cannot parse. Only submissions that pass those checks count
+addresses MimeKit cannot parse. Spam filters reject a post sent less than four
+seconds after the form was rendered (the time travels in a Data Protection-signed
+hidden field, so it cannot be forged), more than two links (`http://`,
+`https://`, or `www.`), and messages whose letters include no Latin script.
+Each shows a plain message and keeps the visitor's text. Only submissions that pass those checks count
 toward the limit of three sends per ten minutes per source IPv4 address or
 IPv6 /64 (in memory, reset on restart). A failed SMTP delivery returns its send,
 and a separate cap of ten attempts per window bounds SMTP connections. Unreadable

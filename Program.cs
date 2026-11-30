@@ -32,6 +32,8 @@ builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(Directory.CreateDirectory(keysPath));
 builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest);
 builder.Services.AddSingleton<ContactSubmissionLimiter>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<ContactFormClock>();
 
 var app = builder.Build();
 
