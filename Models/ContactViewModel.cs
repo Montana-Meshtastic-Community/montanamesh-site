@@ -50,7 +50,7 @@ public class ContactViewModel : IValidatableObject
     }
 
     private static readonly System.Text.RegularExpressions.Regex LinkPattern = new(
-        @"https?://|\bwww\.",
+        @"https?://\S+|(?<![/\w.])www\.\S+",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant,
         TimeSpan.FromMilliseconds(200));
 

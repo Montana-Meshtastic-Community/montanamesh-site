@@ -121,7 +121,7 @@ public class ContactController(
         ViewData["Title"] = "Contact";
         ViewData["MetaDescription"] = "Get in touch with Montana Mesh about joining the mesh, hosting a node, or a question about the community.";
         Response.Headers.CacheControl = "no-store";
-        ViewData["FormIssued"] = formClock.Issue();
+        ViewData["FormIssued"] = formClock.Reissue(model.FormIssued);
         Response.StatusCode = statusCode;
         return View("Index", model);
     }
