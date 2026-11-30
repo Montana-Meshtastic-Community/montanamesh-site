@@ -17,7 +17,7 @@ public class NodesController : ControllerBase
         _logger = logger;
     }
 
-    [HttpGet("stats")]
+    [HttpGetOrHead("stats")]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public ActionResult<NodeStatsResponse> GetStats()
     {
@@ -33,6 +33,12 @@ public class NodesController : ControllerBase
             }
 
             var source = GetValue(root, "source", "Source", "");
+            var updatedAtUtc = GetValue(root, "updatedAtUtc", "UpdatedAtUtc", "Not yet updated");
+            if (IsFromTheFuture(updatedAtUtc))
+            {
+                // A snapshot dated ahead of this server is a clock or data error, not fresh data.
+                return Ok(new NodeStatsResponse());
+            }
 
             return Ok(new NodeStatsResponse
             {
@@ -40,7 +46,7 @@ public class NodesController : ControllerBase
                 Nodes30Min = GetValue(root, "nodes30Min", "Nodes30Min", "0"),
                 Nodes2Hr = GetValue(root, "nodes2Hr", "Nodes2Hr", "0"),
                 Nodes24Hr = GetValue(root, "nodes24Hr", "Nodes24Hr", "0"),
-                UpdatedAtUtc = GetValue(root, "updatedAtUtc", "UpdatedAtUtc", "Not yet updated"),
+                UpdatedAtUtc = updatedAtUtc,
                 Source = source is "meshmonitor-db" or "mqtt" ? source : null
             });
         }
@@ -50,10 +56,33 @@ public class NodesController : ControllerBase
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            _logger.LogError(ex, "Failed to read node stats from {StatsFilePath}", statsFilePath);
+            LogReadFailureOnce(ex, statsFilePath);
             return Ok(new NodeStatsResponse());
         }
     }
+
+    // A bad snapshot stays bad until the updater rewrites it; log once per file version,
+    // not on every page view.
+    private static long _lastLoggedFailureStamp = long.MinValue;
+
+    private void LogReadFailureOnce(Exception exception, string statsFilePath)
+    {
+        long stamp;
+        try { stamp = System.IO.File.GetLastWriteTimeUtc(statsFilePath).Ticks; }
+        catch (Exception statException) when (statException is IOException or UnauthorizedAccessException) { stamp = 0; }
+
+        if (Interlocked.Exchange(ref _lastLoggedFailureStamp, stamp) != stamp)
+        {
+            _logger.LogError(exception, "Failed to read node stats from {StatsFilePath}", statsFilePath);
+        }
+    }
+
+    private static readonly TimeSpan FutureTolerance = TimeSpan.FromMinutes(5);
+
+    private static bool IsFromTheFuture(string updatedAtUtc) =>
+        DateTimeOffset.TryParse(updatedAtUtc, System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal, out var updated)
+        && updated - DateTimeOffset.UtcNow > FutureTolerance;
 
     private static string GetValue(JsonElement root, string camelName, string pascalName, string fallback)
     {

@@ -81,8 +81,11 @@ publicly through Caddy at `montanamesh.com`.
 The homepage reads its telemetry from `GET /api/nodes/stats`, backed by
 `data/node-stats.json`. The API returns the count fields as strings, an
 `updatedAtUtc` timestamp and, when available, `source` (`meshmonitor-db` or
-`mqtt`). The homepage shows dashes when a snapshot is unavailable and labels
-counts older than 15 minutes as stale. Refresh it manually with Python 3 and
+`mqtt`). The API returns empty defaults for a snapshot dated more than five
+minutes ahead of the server clock. The homepage shows dashes when a snapshot is
+unavailable or its timestamp has no explicit timezone, and labels
+counts older than 15 minutes as stale. An unreadable snapshot is logged once per
+file version, not on every request. Refresh it manually with Python 3 and
 `paho-mqtt` installed. Install `meshtastic` to decode protobuf payloads:
 
 ```bash
@@ -193,3 +196,5 @@ plus `https://api.github.com` for repository stats), `nosniff`, `DENY` framing,
 and a strict referrer policy, and omits the `Server` header. Keep scripts and
 styles in `wwwroot/`; inline `<script>` or `<style>` blocks are blocked. Page
 routes accept `HEAD` as well as `GET`, and error pages render for any method.
+Every action declares its own route, so `/Home/Index`-style aliases return 404,
+and successful pages carry a `rel="canonical"` link to `https://montanamesh.com`.

@@ -16,7 +16,11 @@
       }
 
       const snapshot = await response.json();
-      const updated = Date.parse(snapshot.updatedAtUtc);
+      // Require an explicit zone; a bare timestamp would be read as browser-local time.
+      const stamp = typeof snapshot.updatedAtUtc === "string" ? snapshot.updatedAtUtc : "";
+      const updated = /(Z|[+-]\d{2}:\d{2})$/.test(stamp) ? Date.parse(stamp) : NaN;
+      // The API rejects future-dated snapshots against the server clock, so a
+      // visitor's wrong clock cannot hide fresh data.
       if (!Number.isFinite(updated)) {
         status.textContent = "Node statistics are unavailable.";
         return;
