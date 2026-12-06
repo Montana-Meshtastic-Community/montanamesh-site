@@ -7,7 +7,49 @@ of network activity.
 
 Built with ASP.NET Core MVC on .NET 8.
 
-![MontanaMesh home page](docs/screenshots/home.png)
+Live at [montanamesh.com](https://montanamesh.com).
+
+![MontanaMesh home page in the dark theme, with the live Network Pulse panel](docs/screenshots/home.png)
+
+## Screenshots
+
+Captured from the live site at 1600×1000 (mobile at 390×844).
+
+| Light theme | Mobile |
+| --- | --- |
+| ![Home page in the light theme](docs/screenshots/home-light.png) | <img src="docs/screenshots/home-mobile.png" alt="Home page on a phone" width="260"> |
+
+| Get on the mesh (`/connect`) | Device guide (`/devices`) |
+| --- | --- |
+| ![Connect page with the four onboarding steps](docs/screenshots/connect.png) | ![Device guide with radio recommendations by use](docs/screenshots/devices.png) |
+
+| Setup (`/setup`) | Contact (`/contact`) |
+| --- | --- |
+| ![Setup guide](docs/screenshots/setup.png) | ![Contact form](docs/screenshots/contact.png) |
+
+## Recent updates
+
+- **New design.** A dark, terminal-flavoured look with amber accents over the
+  Billings skyline, a monospace type system, and a light theme. The header
+  toggle switches themes and remembers the choice in the browser. Layouts
+  collapse cleanly to a single column on phones.
+- **Network Pulse.** The homepage panel shows all-time nodes plus 30-minute,
+  2-hour, and 24-hour activity, when the counts were updated, and their source.
+  Old counts are labelled stale, and missing ones show dashes.
+- **Node counts from MeshMonitor.** Counts come from MeshMonitor's database,
+  with MQTT sampling from the community EMQX broker as a fallback. The updater
+  runs as its own container in the root stack.
+- **New guides.** An optimal-settings guide, an expanded recommended
+  configuration guide, a device guide organised by use, a host-a-node page,
+  and an other-mesh-networks page. New-user guidance and Montana Mesh naming
+  were corrected throughout.
+- **Contact form.** Messages are emailed to the operators over authenticated
+  STARTTLS SMTP. Spam is filtered by timing, link count, and script, sends are
+  rate-limited, and nothing is stored on disk.
+- **Hardening.** A strict Content Security Policy and security headers,
+  forwarded headers trusted only from Caddy, canonical links, `HEAD` support,
+  no `/Home/Index`-style route aliases, and form keys that survive redeploys.
+- **Refreshed logo assets**, with the original source files kept in the repo.
 
 ## What’s here
 
@@ -22,7 +64,8 @@ The site serves the public MontanaMesh experience, including:
 The primary public pages are available at:
 
 `/`, `/connect`, `/devices`, `/optimal-settings`, `/host-a-node`, `/setup`,
-`/recommended-configuration-settings`, `/resources`, `/contact`, and `/privacy`.
+`/recommended-configuration-settings`, `/resources`,
+`/resources/other-mesh-networks`, `/contact`, and `/privacy`.
 
 ## Project layout
 
